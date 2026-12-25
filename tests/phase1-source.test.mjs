@@ -32,6 +32,12 @@ test("interactive controls keep a visible keyboard focus style", () => {
   assert.match(html, /outline: 2px solid var\(--gold\)/);
 });
 
+test("Foundation Intact does not route to a correction module", () => {
+  assert.match(html, /No correction module is assigned/);
+  assert.match(html, /primary !== "baseline"/);
+  assert.doesNotMatch(html, /phase2Link\.href = `\$\{phase2Origin\}\/\?module=state/);
+});
+
 test("Phase 2 recovery copy is present and URLs stay free of journal fields", () => {
   assert.match(html, /If Phase 2 does not open/);
   assert.match(html, /Do not paste journal text into a URL/);

@@ -792,9 +792,9 @@
 
     <div class="conversion-block">
       <div class="cb-top">
-        <strong>This is where most people stop.</strong>
-        You now know the problem. What you don't have yet is the correction.<br><br>
-        Phase 2 breaks down what's been driving this pattern and the exact behavioral shift required to correct it — day by day.
+        <strong id="phase2Lead">This is where most people stop.</strong>
+        <span id="phase2Copy">You now know the problem. What you don't have yet is the correction.<br><br>
+        Phase 2 breaks down what's been driving this pattern and the exact behavioral shift required to correct it — day by day.</span>
       </div>
       <a class="cb-cta" id="phase2Link" href="https://hspos-phase2.vercel.app/?module=state">Unlock Phase 2 → Begin the Correction</a>
       <p id="phase2Recovery" style="margin-top:12px;color:var(--muted);font-size:13px;line-height:1.6">If Phase 2 does not open, return to this page and use the same context link. Do not paste journal text into a URL.</p>
@@ -1361,10 +1361,19 @@ function showResults() {
   const previewPhase1 = previewPhase1Hosts.includes(window.location.hostname);
   const localQA = (window.location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(window.location.hostname)) && new URLSearchParams(window.location.search).get("preview") === "1";
   const phase2Origin = (previewPhase1 || localQA) ? previewPhase2 : "https://hspos-phase2.vercel.app";
+  const phase2Lead = document.getElementById("phase2Lead");
+  const phase2Copy = document.getElementById("phase2Copy");
   if (phase2Link && primary !== "baseline") {
+    phase2Link.style.display = "";
     phase2Link.href = `${phase2Origin}/?module=${primary}&context=${operatingContext}`;
+    phase2Link.textContent = "Unlock Phase 2 → Begin the Correction";
+    if (phase2Lead) phase2Lead.textContent = "This is where most people stop.";
+    if (phase2Copy) phase2Copy.innerHTML = "You now know the problem. What you don't have yet is the correction.<br><br>Phase 2 breaks down what's been driving this pattern and the exact behavioral shift required to correct it — day by day.";
   } else if (phase2Link) {
-    phase2Link.href = `${phase2Origin}/?module=state&context=${operatingContext}`;
+    phase2Link.removeAttribute("href");
+    phase2Link.style.display = "none";
+    if (phase2Lead) phase2Lead.textContent = "No correction module is assigned.";
+    if (phase2Copy) phase2Copy.innerHTML = "This short self-report did not flag a breakdown. No State, Identity, Decision, or Calibration module is assigned. You can retake the diagnostic later or keep a simple maintenance practice on your own.";
   }
 
   document.getElementById("trustAnchor").innerHTML =
