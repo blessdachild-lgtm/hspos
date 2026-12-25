@@ -710,6 +710,7 @@
           <li>The operational directive for your next session</li>
         </ul>
         <p class="intro-closing">This is a short self-report for personal practice.<br>Not a clinical or employment assessment.</p>
+        <p id="portfolioNote" style="display:none">This portfolio release lets you complete the diagnostic, the assigned Phase 2 practice, and Phase 3 coaching. Use fictional scenarios. Phase 2 days unlock after the previous day is recorded, so you can continue in one sitting. AI coaching asks for an invite code. Fictional practice records are not verified behavioral improvement.</p>
       </div>
       <fieldset style="margin:20px 0;padding:16px;border:1px solid var(--gold);text-align:left"><legend>Choose your practice context</legend><label style="display:block;margin:10px 0"><input type="radio" name="context" value="professional"> Professional — meetings, leadership, feedback</label><label style="display:block;margin:10px 0"><input type="radio" name="context" value="social"> Social — everyday interpersonal situations</label><p id="contextError" role="alert"></p></fieldset>
       <button class="btn-primary" onclick="startDiagnostic()">
@@ -1353,14 +1354,20 @@ function showResults() {
   // Preview Phase 1 hosts route only to the coordinated Phase 2 preview.
   // Public GitHub Pages continues to route to production Phase 2.
   const previewPhase2 = "https://hspos-phase2-git-integration-wo-004-blessdachild-2816s-projects.vercel.app";
+  const portfolioPhase2 = "https://hspos-phase2-git-portfolio-blessdachild-2816s-projects.vercel.app";
   const previewPhase1Hosts = [
     "hspos.vercel.app",
     "hspos-blessdachild-2816s-projects.vercel.app",
     "hspos-git-integration-wo-004-blessdachild-2816s-projects.vercel.app"
   ];
+  const portfolioPhase1Hosts = [
+    "hspos-git-portfolio-blessdachild-2816s-projects.vercel.app"
+  ];
   const previewPhase1 = previewPhase1Hosts.includes(window.location.hostname);
+  const portfolioPhase1 = portfolioPhase1Hosts.includes(window.location.hostname);
   const localQA = (window.location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(window.location.hostname)) && new URLSearchParams(window.location.search).get("preview") === "1";
-  const phase2Origin = (previewPhase1 || localQA) ? previewPhase2 : "https://hspos-phase2.vercel.app";
+  const localPortfolio = (window.location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(window.location.hostname)) && new URLSearchParams(window.location.search).get("portfolio") === "1";
+  const phase2Origin = portfolioPhase1 || localPortfolio ? portfolioPhase2 : (previewPhase1 || localQA) ? previewPhase2 : "https://hspos-phase2.vercel.app";
   const phase2Lead = document.getElementById("phase2Lead");
   const phase2Copy = document.getElementById("phase2Copy");
   if (phase2Link && primary !== "baseline") {
@@ -1452,6 +1459,17 @@ function retake() {
   updateProgress();
   showScreen("screen-intro");
 }
+
+(function showPortfolioNote() {
+  const portfolioPhase1Hosts = [
+    "hspos-git-portfolio-blessdachild-2816s-projects.vercel.app"
+  ];
+  const localPortfolio = (window.location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(window.location.hostname)) && new URLSearchParams(window.location.search).get("portfolio") === "1";
+  if (portfolioPhase1Hosts.includes(window.location.hostname) || localPortfolio) {
+    const note = document.getElementById("portfolioNote");
+    if (note) note.style.display = "block";
+  }
+})();
 
 restoreSession();
 

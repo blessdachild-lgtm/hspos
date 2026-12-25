@@ -17,6 +17,7 @@ test("Professional and Social contexts are required and routed to Phase 2", () =
   assert.match(html, /context=\$\{operatingContext\}/);
   assert.match(html, /PROFESSIONAL_QUESTIONS/);
   assert.match(html, /hspos-phase2-git-integration-wo-004-blessdachild-2816s-projects\.vercel\.app/);
+  assert.match(html, /hspos-phase2-git-portfolio-blessdachild-2816s-projects\.vercel\.app/);
   assert.match(html, /https:\/\/hspos-phase2\.vercel\.app/);
 });
 
@@ -36,6 +37,13 @@ test("Foundation Intact does not route to a correction module", () => {
   assert.match(html, /No correction module is assigned/);
   assert.match(html, /primary !== "baseline"/);
   assert.doesNotMatch(html, /phase2Link\.href = `\$\{phase2Origin\}\/\?module=state/);
+});
+
+test("portfolio briefing explains fictional practice and invite-code coaching", () => {
+  assert.match(html, /id="portfolioNote"/);
+  assert.match(html, /Use fictional scenarios/);
+  assert.match(html, /AI coaching asks for an invite code/);
+  assert.match(html, /Fictional practice records are not verified behavioral improvement/);
 });
 
 test("Phase 2 recovery copy is present and URLs stay free of journal fields", () => {
