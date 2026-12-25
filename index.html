@@ -718,7 +718,7 @@
   <div class="wrap q-screen">
     <div class="q-meta">
       <div class="q-cluster" id="clusterTag"></div>
-      <div class="q-counter">Question <span id="qNum">1</span> of 8</div>
+      <div class="q-counter" id="qCounter">Question <span id="qNum">1</span> of <span id="qTotal">8</span></div>
     </div>
     <div class="q-number" id="qNumber"></div>
     <div class="q-text" id="qText"></div>
@@ -1046,6 +1046,7 @@ function startDiagnostic() {
 function showQuestion() {
   const q = QUESTIONS[currentQ];
   document.getElementById("qNum").textContent = currentQ + 1;
+  document.getElementById("qTotal").textContent = QUESTIONS.length;
   document.getElementById("qNumber").textContent = `Question ${currentQ + 1}`;
   document.getElementById("qText").textContent = q.text;
 
@@ -1155,7 +1156,8 @@ function showTiebreaker() {
   tiebreakerAnswer = null;
 
   const q = TIEBREAKER;
-  document.getElementById("qNum").textContent = "9";
+  document.getElementById("qNum").textContent = QUESTIONS.length + 1;
+  document.getElementById("qTotal").textContent = QUESTIONS.length + 1;
   document.getElementById("qNumber").textContent = "One More Question";
   document.getElementById("qText").textContent = q.text;
 
