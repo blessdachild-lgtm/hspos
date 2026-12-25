@@ -692,7 +692,7 @@
       <h1 class="intro-title">Identify the<br><em>exact point</em><br>of breakdown.</h1>
       <div class="intro-tension">Most people don't fail because they lack confidence. They fail because they misidentify the problem.</div>
       <div class="intro-statements">
-        <p>This system identifies the exact point where your behavioral chain collapses under pressure.</p>
+        <p>Explore a possible practice area under pressure.</p>
         <p>It does not measure confidence.<br>It does not tell you who you are.<br>It identifies where your execution fails.</p>
         <p>Your responses will be analyzed to determine:</p>
         <ul>
@@ -700,14 +700,15 @@
           <li>The engine required to correct it</li>
           <li>The operational directive for your next session</li>
         </ul>
-        <p class="intro-closing">This is not self-assessment.<br>This is behavioral classification.</p>
+        <p class="intro-closing">This is a short self-report for personal practice.<br>Not a clinical or employment assessment.</p>
       </div>
+      <fieldset style="margin:20px 0;padding:16px;border:1px solid var(--gold);text-align:left"><legend>Choose your practice context</legend><label style="display:block;margin:10px 0"><input type="radio" name="context" value="professional"> Professional — meetings, leadership, feedback</label><label style="display:block;margin:10px 0"><input type="radio" name="context" value="social"> Social — everyday interpersonal situations</label><p id="contextError" role="alert"></p></fieldset>
       <button class="btn-primary" onclick="startDiagnostic()">
         Begin <span class="arrow">→</span>
       </button>
     </div>
     <div class="footer-note">
-      8 questions. Enough to expose the pattern without diluting the signal.<br>
+      8 questions to guide your practice.<br>
       Human Social Performance Operating System · 100 Acrez Holdings, LLC
     </div>
   </div>
@@ -799,7 +800,7 @@
 </div>
 
 <script>
-const QUESTIONS = [
+const SOCIAL_QUESTIONS = [
   {
     id: 1,
     cluster: "state",
@@ -1024,6 +1025,12 @@ const RESULTS_BASELINE = {
   metric: "Are you the same person when the stakes are high as when they're low? That's the standard at your level."
 };
 
+const PROFESSIONAL_TEXT = [["Before a high-stakes meeting where you have a useful contribution, what happens physically?", "I tense up or freeze", "I pause until the tension subsides", "I notice brief activation and proceed", "No meaningful activation"], ["After a challenging meeting ends successfully, what happens next?", "Relief that I got through it", "I replay it for a long time", "I review briefly, then move on", "I return to my next task"], ["When a senior stakeholder praises or challenges your work, what changes in your approach?", "I over-accommodate to retain approval", "I perform beyond the actual requirement to prove myself", "I stay grounded and adapt on substance", "I follow through on agreed actions"], ["Between important work interactions, how much does the other person's reaction drive your attention?", "I replay it and seek signs of approval", "I keep checking for feedback and lose focus", "I reflect briefly, then return to work", "I wait for a clear reason to engage"], ["When an appropriate opportunity to raise a point is available, what happens?", "I delay because the timing seems imperfect", "I wait until the opportunity closes", "I contribute within a suitable window", "I decide deliberately whether to contribute or defer"], ["Before initiating a necessary conversation, what does your internal dialogue sound like?", "I repeatedly rehearse and talk myself out of it", "I rationalize waiting despite a clear need", "I briefly assess risk and decide", "I follow a prepared, appropriate plan"], ["When a discussion reaches its natural stopping point, how do you respond?", "I prolong it without clarity", "I push ahead before checking alignment", "I clarify next steps or close", "I notice when further discussion is actually needed"], ["When coworkers are quiet after a proposal, how do you verify alignment?", "I treat silence as agreement, then stall later", "I assume agreement without checking", "I distinguish silence from explicit agreement", "I seek a clear response and confirm next steps"]];
+const PROFESSIONAL_QUESTIONS = SOCIAL_QUESTIONS.map((q,i) => ({...q, text: PROFESSIONAL_TEXT[i][0], answers: q.answers.map((a,k)=>({...a,text:PROFESSIONAL_TEXT[i][k+1]}))}));
+let operatingContext = "social";
+let QUESTIONS = SOCIAL_QUESTIONS;
+const PROFESSIONAL_RESULTS = {"state": ["State Regulation", "Notice what happens under pressure and practice a manageable reset.", "Practice before a routine meeting; notice activation; pause or seek support when needed.", "Record one appropriate contribution and how you managed pressure."], "identity": ["Identity & Foundation", "Notice whether approval or criticism changes your judgment.", "Name your professional values; respond to feedback on substance; keep commitments realistic.", "Record a moment you stayed grounded despite feedback."], "decision": ["Decision & Action", "Notice whether avoidable delay interferes with appropriate action.", "Identify a low-risk authorized opportunity; check preparation; contribute or deliberately defer.", "Record opportunities, actions and legitimate reasons to defer."], "calibration": ["Signal Calibration", "Notice when assumptions replace explicit agreement.", "Ask neutral questions; distinguish silence from agreement; confirm next steps.", "Record what was observed, clarified and agreed."], "baseline": ["Foundation Refinement", "No flagged responses on this short self-report.", "Use the optional State pathway for further practice; no breakdown is inferred.", "Reflect on consistency in a suitable workplace scenario."]};
+function professionalResult(primary) { const [impediment,subtitle,objective,metric]=PROFESSIONAL_RESULTS[primary]; const base=primary==="baseline"?RESULTS_BASELINE:RESULTS[primary]; return {...base, impediment, subtitle, breakdown:{intro:"Your responses suggest a practice area, not a diagnosis.",mechanism:subtitle,why:[objective],consequence:"Use voluntary reflection and real feedback to evaluate what helps."},cost:"",lightConsequence:"",objective,directives:[objective,"Stay within your role, permissions and safety requirements."],metric}; }
 const CLUSTER_ORDER = ["state", "identity", "decision", "calibration"];
 const CLUSTER_NAMES = { state: "State", identity: "Identity", decision: "Decision", calibration: "Calibration" };
 const PRIORITY = ["state", "identity", "decision", "calibration"];
@@ -1037,6 +1044,11 @@ function updateProgress() {
 }
 
 function startDiagnostic() {
+  const choice=document.querySelector('input[name="context"]:checked');
+  if (!choice) {document.getElementById("contextError").textContent="Choose a context to continue.";return;}
+  document.getElementById("contextError").textContent="";
+  operatingContext=choice.value==="professional"?"professional":"social";
+  QUESTIONS=operatingContext==="professional"?PROFESSIONAL_QUESTIONS:SOCIAL_QUESTIONS;
   currentQ = 0;
   answers = {};
   showQuestion();
@@ -1155,7 +1167,7 @@ function showTiebreaker() {
   tiebreakerActive = true;
   tiebreakerAnswer = null;
 
-  const q = TIEBREAKER;
+  const q = operatingContext==="professional" ? {...TIEBREAKER,text:"When an appropriate opportunity is clear and required preparation is complete, what happens?",answers:TIEBREAKER.answers.map((a,i)=>({...a,text:["I still find a reason to delay","I briefly check and contribute","I contribute promptly when appropriate","I rarely recognize the opportunity before it passes"][i]}))}:TIEBREAKER;
   document.getElementById("qNum").textContent = QUESTIONS.length + 1;
   document.getElementById("qTotal").textContent = QUESTIONS.length + 1;
   document.getElementById("qNumber").textContent = "One More Question";
@@ -1250,7 +1262,7 @@ function runAnalysisTransition(callback) {
 function showResults() {
   const scores = computeScores();
   const primary = getPrimary(scores);
-  const result = primary === "baseline" ? RESULTS_BASELINE : RESULTS[primary];
+  const result = operatingContext==="professional"?professionalResult(primary):primary === "baseline" ? RESULTS_BASELINE : RESULTS[primary];
 
   document.getElementById("resultImpediment").textContent = result.impediment;
   document.getElementById("resultImpediment").style.color = result.color;
@@ -1309,7 +1321,7 @@ function showResults() {
   `).join("");
 
   const secondaryNote = document.getElementById("secondaryNote");
-  if (SECONDARY_DESCRIPTIONS[primary]) {
+  if (operatingContext==="social" && SECONDARY_DESCRIPTIONS[primary]) {
     secondaryNote.textContent = SECONDARY_DESCRIPTIONS[primary];
     secondaryNote.style.display = "block";
   } else {
@@ -1319,15 +1331,15 @@ function showResults() {
 
   const phase2Link = document.getElementById("phase2Link");
   if (phase2Link && primary !== "baseline") {
-    phase2Link.href = `https://hspos-phase2.vercel.app/?module=${primary}`;
+    phase2Link.href = `https://hspos-phase2.vercel.app/?module=${primary}&context=${operatingContext}`;
   } else if (phase2Link) {
-    phase2Link.href = "https://hspos-phase2.vercel.app/?module=state";
+    phase2Link.href = `https://hspos-phase2.vercel.app/?module=state&context=${operatingContext}`;
   }
 
   document.getElementById("trustAnchor").innerHTML =
     `<span>Classification Basis</span><br>` +
-    `Classification is based on clustered behavioral response patterns — not personality labeling.<br>` +
-    `It reflects how you repeatedly respond under pressure in this diagnostic — not how you prefer to see yourself.`;
+    `This practice recommendation is based on your self-reported responses — not personality labeling.<br>` +
+    `It does not establish recurring behavior, ability, or employment suitability.`;
 
   document.getElementById("progressFill").style.width = "100%";
   showScreen("screen-result");
