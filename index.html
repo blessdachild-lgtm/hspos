@@ -1330,10 +1330,13 @@ function showResults() {
 
 
   const phase2Link = document.getElementById("phase2Link");
+  // Explicit local-only QA path. Public Phase 1 always routes to production.
+  const localQA = (window.location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(window.location.hostname)) && new URLSearchParams(window.location.search).get("preview") === "1";
+  const phase2Origin = localQA ? "https://hspos-phase2-git-feature-ope-075e73-blessdachild-2816s-projects.vercel.app" : "https://hspos-phase2.vercel.app";
   if (phase2Link && primary !== "baseline") {
-    phase2Link.href = `https://hspos-phase2.vercel.app/?module=${primary}&context=${operatingContext}`;
+    phase2Link.href = `${phase2Origin}/?module=${primary}&context=${operatingContext}`;
   } else if (phase2Link) {
-    phase2Link.href = `https://hspos-phase2.vercel.app/?module=state&context=${operatingContext}`;
+    phase2Link.href = `${phase2Origin}/?module=state&context=${operatingContext}`;
   }
 
   document.getElementById("trustAnchor").innerHTML =
