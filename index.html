@@ -38,6 +38,15 @@
 
   html { scroll-behavior: smooth; }
 
+  button:focus-visible,
+  input:focus-visible,
+  a:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+  }
+
   body {
     background: var(--bg);
     color: var(--text);

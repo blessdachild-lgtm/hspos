@@ -27,6 +27,11 @@ test("Phase 1 session restore keeps the chosen context across refresh", () => {
   assert.match(html, /sessionStorage/);
 });
 
+test("interactive controls keep a visible keyboard focus style", () => {
+  assert.match(html, /button:focus-visible/);
+  assert.match(html, /outline: 2px solid var\(--gold\)/);
+});
+
 test("Phase 2 recovery copy is present and URLs stay free of journal fields", () => {
   assert.match(html, /If Phase 2 does not open/);
   assert.match(html, /Do not paste journal text into a URL/);
