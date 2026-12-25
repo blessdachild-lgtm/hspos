@@ -1341,9 +1341,13 @@ function showResults() {
 
 
   const phase2Link = document.getElementById("phase2Link");
-  // Explicit local-only QA path. Public Phase 1 always routes to production.
+  // Preview Phase 1 hosts route only to the coordinated Phase 2 preview.
+  // Public GitHub Pages continues to route to production Phase 2.
+  const previewPhase2 = "https://hspos-phase2-git-integration-wo-004-blessdachild-2816s-projects.vercel.app";
+  const previewPhase1 = window.location.hostname === "hspos-git-integration-wo-004-blessdachild-2816s-projects.vercel.app"
+    || window.location.hostname.endsWith("-blessdachild-2816s-projects.vercel.app") && window.location.hostname.startsWith("hspos-");
   const localQA = (window.location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(window.location.hostname)) && new URLSearchParams(window.location.search).get("preview") === "1";
-  const phase2Origin = localQA ? "https://hspos-phase2-git-feature-ope-075e73-blessdachild-2816s-projects.vercel.app" : "https://hspos-phase2.vercel.app";
+  const phase2Origin = (previewPhase1 || localQA) ? previewPhase2 : "https://hspos-phase2.vercel.app";
   if (phase2Link && primary !== "baseline") {
     phase2Link.href = `${phase2Origin}/?module=${primary}&context=${operatingContext}`;
   } else if (phase2Link) {

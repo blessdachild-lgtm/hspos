@@ -16,6 +16,8 @@ test("Professional and Social contexts are required and routed to Phase 2", () =
   assert.match(html, /Choose a context to continue/);
   assert.match(html, /context=\$\{operatingContext\}/);
   assert.match(html, /PROFESSIONAL_QUESTIONS/);
+  assert.match(html, /hspos-phase2-git-integration-wo-004-blessdachild-2816s-projects\.vercel\.app/);
+  assert.match(html, /https:\/\/hspos-phase2\.vercel\.app/);
 });
 
 test("Phase 1 session restore keeps the chosen context across refresh", () => {
