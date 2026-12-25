@@ -788,6 +788,7 @@
         Phase 2 breaks down what's been driving this pattern and the exact behavioral shift required to correct it — day by day.
       </div>
       <a class="cb-cta" id="phase2Link" href="https://hspos-phase2.vercel.app/?module=state">Unlock Phase 2 → Begin the Correction</a>
+      <p id="phase2Recovery" style="margin-top:12px;color:var(--muted);font-size:13px;line-height:1.6">If Phase 2 does not open, return to this page and use the same context link. Do not paste journal text into a URL.</p>
     </div>
 
     <button class="btn-retake" onclick="retake()">↺ Retake Diagnostic</button>
@@ -1051,6 +1052,9 @@ function startDiagnostic() {
   QUESTIONS=operatingContext==="professional"?PROFESSIONAL_QUESTIONS:SOCIAL_QUESTIONS;
   currentQ = 0;
   answers = {};
+  tiebreakerActive = false;
+  tiebreakerAnswer = null;
+  persistSession("screen-question");
   showQuestion();
   showScreen("screen-question");
 }
@@ -1112,6 +1116,7 @@ function selectAnswer(idx) {
     }, 100);
   }
   updateNextBtn();
+  persistSession("screen-question");
 }
 
 // TIEBREAKER — fires only when Decision scores 2
@@ -1145,19 +1150,23 @@ function updateNextBtn() {
 function goNext() {
   if (tiebreakerActive) {
     if (tiebreakerAnswer === null) return;
+    persistSession("screen-analysis");
     runAnalysisTransition(showResults);
     return;
   }
   if (answers[currentQ] === undefined) return;
   if (currentQ < QUESTIONS.length - 1) {
     currentQ++;
+    persistSession("screen-question");
     showQuestion();
   } else {
     // Check if tiebreaker needed
     const scores = computeScores();
     if (scores.decision === 2 && scores.decision >= scores.state && scores.decision >= scores.identity) {
+      persistSession("screen-question");
       showTiebreaker();
     } else {
+      persistSession("screen-analysis");
       runAnalysisTransition(showResults);
     }
   }
@@ -1187,6 +1196,7 @@ function showTiebreaker() {
     btn.onclick = () => {
       tiebreakerAnswer = a.flag;
       document.querySelectorAll(".answer-btn").forEach((b, j) => b.classList.toggle("selected", j === i));
+      persistSession("screen-question");
       updateNextBtn();
     };
     container.appendChild(btn);
@@ -1202,10 +1212,11 @@ function goBack() {
     tiebreakerActive = false;
     tiebreakerAnswer = null;
     currentQ = QUESTIONS.length - 1;
+    persistSession("screen-question");
     showQuestion();
     return;
   }
-  if (currentQ > 0) { currentQ--; showQuestion(); }
+  if (currentQ > 0) { currentQ--; persistSession("screen-question"); showQuestion(); }
 }
 
 function computeScores() {
@@ -1345,7 +1356,62 @@ function showResults() {
     `It does not establish recurring behavior, ability, or employment suitability.`;
 
   document.getElementById("progressFill").style.width = "100%";
+  persistSession("screen-result");
   showScreen("screen-result");
+}
+
+function persistSession(screenId) {
+  try {
+    sessionStorage.setItem("hspos_phase1_session_v1", JSON.stringify({
+      operatingContext,
+      currentQ,
+      answers,
+      tiebreakerActive,
+      tiebreakerAnswer,
+      screenId
+    }));
+  } catch (e) {}
+}
+
+function restoreSession() {
+  try {
+    const raw = sessionStorage.getItem("hspos_phase1_session_v1");
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (!saved || (saved.operatingContext !== "professional" && saved.operatingContext !== "social")) return;
+    operatingContext = saved.operatingContext;
+    QUESTIONS = operatingContext === "professional" ? PROFESSIONAL_QUESTIONS : SOCIAL_QUESTIONS;
+    currentQ = Number.isInteger(saved.currentQ) ? saved.currentQ : 0;
+    answers = saved.answers && typeof saved.answers === "object" ? saved.answers : {};
+    tiebreakerActive = !!saved.tiebreakerActive;
+    tiebreakerAnswer = saved.tiebreakerAnswer || null;
+    const radio = document.querySelector(`input[name="context"][value="${operatingContext}"]`);
+    if (radio) radio.checked = true;
+    if (saved.screenId === "screen-result") {
+      showResults();
+      return;
+    }
+    if (saved.screenId === "screen-question" && tiebreakerActive) {
+      const restoredTiebreakerAnswer = tiebreakerAnswer;
+      showTiebreaker();
+      if (restoredTiebreakerAnswer) {
+        tiebreakerAnswer = restoredTiebreakerAnswer;
+        const q = operatingContext==="professional" ? {...TIEBREAKER,text:"When an appropriate opportunity is clear and required preparation is complete, what happens?",answers:TIEBREAKER.answers.map((a,i)=>({...a,text:["I still find a reason to delay","I briefly check and contribute","I contribute promptly when appropriate","I rarely recognize the opportunity before it passes"][i]}))}:TIEBREAKER;
+        q.answers.forEach((a, i) => {
+          if (a.flag === restoredTiebreakerAnswer) {
+            document.querySelectorAll(".answer-btn").forEach((b, j) => b.classList.toggle("selected", j === i));
+          }
+        });
+        updateNextBtn();
+      }
+      showScreen("screen-question");
+      return;
+    }
+    if (saved.screenId === "screen-question") {
+      showQuestion();
+      showScreen("screen-question");
+    }
+  } catch (e) {}
 }
 
 function retake() {
@@ -1353,9 +1419,15 @@ function retake() {
   answers = {};
   tiebreakerActive = false;
   tiebreakerAnswer = null;
+  operatingContext = "social";
+  QUESTIONS = SOCIAL_QUESTIONS;
+  document.querySelectorAll('input[name="context"]').forEach(input => { input.checked = false; });
+  try { sessionStorage.removeItem("hspos_phase1_session_v1"); } catch (e) {}
   updateProgress();
   showScreen("screen-intro");
 }
+
+restoreSession();
 
 function showScreen(id) {
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
