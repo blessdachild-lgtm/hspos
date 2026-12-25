@@ -1344,8 +1344,12 @@ function showResults() {
   // Preview Phase 1 hosts route only to the coordinated Phase 2 preview.
   // Public GitHub Pages continues to route to production Phase 2.
   const previewPhase2 = "https://hspos-phase2-git-integration-wo-004-blessdachild-2816s-projects.vercel.app";
-  const previewPhase1 = window.location.hostname === "hspos-git-integration-wo-004-blessdachild-2816s-projects.vercel.app"
-    || window.location.hostname.endsWith("-blessdachild-2816s-projects.vercel.app") && window.location.hostname.startsWith("hspos-");
+  const previewPhase1Hosts = [
+    "hspos.vercel.app",
+    "hspos-blessdachild-2816s-projects.vercel.app",
+    "hspos-git-integration-wo-004-blessdachild-2816s-projects.vercel.app"
+  ];
+  const previewPhase1 = previewPhase1Hosts.includes(window.location.hostname);
   const localQA = (window.location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(window.location.hostname)) && new URLSearchParams(window.location.search).get("preview") === "1";
   const phase2Origin = (previewPhase1 || localQA) ? previewPhase2 : "https://hspos-phase2.vercel.app";
   if (phase2Link && primary !== "baseline") {
